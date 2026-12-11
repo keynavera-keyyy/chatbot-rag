@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin de fragmentos</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header>
+    <h1>Fragmentos</h1>
+    <span><a href="chat.html">Ir al chat</a> <button onclick="salir()">Salir</button></span>
+  </header>
+  <form id="form-fragmento">
+    <textarea id="contenido" placeholder="Contenido" required minlength="10" maxlength="2000"></textarea>
+    <input id="especie" placeholder="Especie (opcional)" maxlength="50">
+    <input id="tema" placeholder="Tema (opcional)" maxlength="50">
+    <input id="fuente" placeholder="Fuente" required maxlength="200">
+    <button>Agregar y vectorizar</button>
+  </form>
+  <button id="cargar-ejemplo">Cargar ejemplo.json</button>
+  <p id="estado" role="status"></p>
+  <table>
+    <thead><tr><th>Id</th><th>Contenido</th><th>Especie</th><th>Tema</th><th>Fuente</th><th></th></tr></thead>
+    <tbody id="tabla"></tbody>
+  </table>
+  <script src="app.js"></script>
+  <script>
+    exigirSesion("admin");
+    const estado = document.getElementById("estado");
+
+    async function cargarTabla() {
+      const filas = await api("/admin/fragmentos");
+      const tabla = document.getElementById("tabla");
+      tabla.replaceChildren();
+      for (const f of filas) {
+        const tr = document.createElement("tr");
+        for (const valor of [f.id, f.contenido, f.especie, f.tema, f.fuente]) {
+          const td = document.createElement("td");
+          td.textContent = valor ?? "";
+          tr.appendChild(td);
+        }
+        const boton = document.createElement("button");
+        boton.textContent = "Borrar";
+        boton.onclick = async () => {
+          await api(`/admin/fragmentos/${f.id}`, { method: "DELETE" });
+          cargarTabla();
+        };
+        const td = document.createElement("td");
+        td.appendChild(boton);
+        tr.appendChild(td);
+        tabla.appendChild(tr);
+      }
+    }
+
+    async function ejecutar(accion, mensaje) {
+      estado.textContent = "Vectorizando...";
+      try {
+        estado.textContent = (await accion()) ?? mensaje;
+        await cargarTabla();
+      } catch (err) {
+        estado.textContent = "Error: " + err.message;
+      }
+    }
+
+    document.getElementById("form-fragmento").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const valor = (id) => document.getElementById(id).value.trim() || null;
+      ejecutar(async () => {
+        await api("/admin/fragmentos", {
+          method: "POST",
+          body: JSON.stringify({
+            contenido: valor("contenido"), especie: valor("especie"),
+            tema: valor("tema"), fuente: valor("fuente"),
+          }),
+        });
+        e.target.reset();
+      }, "Fragmento agregado");
+    });
+
+    document.getElementById("cargar-ejemplo").addEventListener("click", () => {
+      ejecutar(async () => {
+        const lote = await (await fetch("ejemplo.json")).json();
+        const r = await api("/admin/fragmentos/lote", { method: "POST", body: JSON.stringify(lote) });
+        return `Cargados: ${r.cargados}`;
+      });
+    });
+
+    cargarTabla().catch((err) => (estado.textContent = "Error: " + err.message));
+  </script>
+</body>
+</html>

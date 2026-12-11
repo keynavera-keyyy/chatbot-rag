@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chat de cuidados</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header>
+    <h1>Chat de cuidados</h1>
+    <button onclick="salir()">Salir</button>
+  </header>
+  <p class="aviso">Información general. No sustituye la consulta con un veterinario.</p>
+  <div id="historial" aria-live="polite"></div>
+  <form id="form-chat">
+    <input id="pregunta" placeholder="Escribe tu pregunta" required minlength="3" maxlength="500">
+    <button id="enviar">Enviar</button>
+  </form>
+  <script src="app.js"></script>
+  <script>
+    exigirSesion();
+    const historial = document.getElementById("historial");
+
+    function agregar(clase, texto) {
+      const div = document.createElement("div");
+      div.className = "mensaje " + clase;
+      div.textContent = texto; // textContent: nunca interpreta HTML
+      historial.appendChild(div);
+      return div;
+    }
+
+    document.getElementById("form-chat").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const campo = document.getElementById("pregunta");
+      const boton = document.getElementById("enviar");
+      const pregunta = campo.value.trim();
+      agregar("usuario", pregunta);
+      campo.value = "";
+      boton.disabled = true;
+      const espera = agregar("bot", "Pensando...");
+      try {
+        const datos = await api("/chat", { method: "POST", body: JSON.stringify({ pregunta }) });
+        espera.textContent = datos.respuesta;
+        if (datos.fragmentos.length) {
+          const fuentes = document.createElement("div");
+          fuentes.className = "fuentes";
+          const nombres = [...new Set(datos.fragmentos.map((f) => f.fuente))];
+          fuentes.textContent = "Fuentes: " + nombres.join(" · ");
+          espera.appendChild(fuentes);
+        }
+      } catch (err) {
+        espera.textContent = "Error: " + err.message;
+        espera.classList.add("error");
+      } finally {
+        boton.disabled = false;
+        campo.focus();
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+header { display: flex; justify-content: space-between; align-items: center; }
+form { display: flex; gap: .5rem; flex-wrap: wrap; margin: 1rem 0; }
+input, textarea, button { font: inherit; padding: .5rem; }
+input, textarea { flex: 1 1 200px; }
+button { cursor: pointer; }
+.aviso { background: #fff4d6; padding: .5rem; border-radius: 4px; }
+.error { color: #b00020; }
+.mensaje { padding: .6rem; margin: .5rem 0; border-radius: 6px; white-space: pre-wrap; }
+.usuario { background: #e3f0ff; }
+.bot { background: #f2f2f2; }
+.fuentes { font-size: .85rem; color: #555; }
+table { width: 100%; border-collapse: collapse; }
+td, th { border-bottom: 1px solid #ddd; padding: .4rem; text-align: left; vertical-align: top; }

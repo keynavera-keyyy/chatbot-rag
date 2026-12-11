@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <h1>Chatbot de cuidados</h1>
+  <form id="form-login">
+    <input id="correo" type="email" placeholder="Correo" required autocomplete="username">
+    <input id="password" type="password" placeholder="Contraseña" required autocomplete="current-password">
+    <button>Entrar</button>
+  </form>
+  <p id="error" class="error" role="alert"></p>
+  <script src="app.js"></script>
+  <script>
+    document.getElementById("form-login").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const datos = await api("/auth/login", {
+          method: "POST",
+          body: JSON.stringify({
+            correo: document.getElementById("correo").value,
+            password: document.getElementById("password").value,
+          }),
+        });
+        sessionStorage.setItem("token", datos.token);
+        sessionStorage.setItem("rol", datos.rol);
+        location.href = datos.rol === "admin" ? "admin.html" : "chat.html";
+      } catch (err) {
+        document.getElementById("error").textContent = err.message;
+      }
+    });
+  </script>
+</body>
+</html>
